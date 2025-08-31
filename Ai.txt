@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>زیرەکی دەستکرد</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #5a4ae3;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #5a4ae3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #4232c9;
+        }
+        
+        .response {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 100px;
+            text-align: right;
+            direction: rtl;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #5a4ae3;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>زیرەکی دەستکرد</h1>
+        
+        <div class="input-group">
+            <input type="password" id="apiKey" placeholder="API Keyی OpenAI بنووسە" />
+            <textarea id="prompt" placeholder="پرسیارەکەت ئەوە بنووسە..."></textarea>
+            <button id="submitBtn">پرسیار بکە</button>
+        </div>
+        
+        <div class="loader hidden" id="loader"></div>
+        
+        <div class="response hidden" id="response">
+            <p>وەڵامێک دێتە ئەمێ...</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('submitBtn').addEventListener('click', async function() {
+            const apiKey = document.getElementById('apiKey').value;
+            const prompt = document.getElementById('prompt').value;
+            const responseDiv = document.getElementById('response');
+            const loader = document.getElementById('loader');
+            
+            if (!apiKey) {
+                alert('تکایە API Keyەکەت بنووسە');
+                return;
+            }
+            
+            if (!prompt) {
+                alert('تکایە پرسیارەکەت بنووسە');
+                return;
+            }
+            
+            // نیشان دانی بار
+            loader.classList.remove('hidden');
+            responseDiv.classList.add('hidden');
+            
+            try {
+                // ئەمە نموونەیەکی سادەیە، لە ڕاستیدا پێویستە APIەکەی OpenAI بەکاربهێنیت
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: [{role: "user", content: prompt}],
+                        max_tokens: 500
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // لە بار دەرچوون
+                loader.classList.add('hidden');
+                responseDiv.classList.remove('hidden');
+                
+                if (data.error) {
+                    responseDiv.innerHTML = `<p style="color: red;">هەڵە: ${data.error.message}</p>`;
+                } else {
+                    responseDiv.innerHTML = `<p>${data.choices[0].message.content}</p>`;
+                }
+            } catch (error) {
+                loader.classList.add('hidden');
+                responseDiv.classList.remove('hidden');
+                responseDiv.innerHTML = `<p style="color: red;">هەڵەیەک ڕوویدا: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
